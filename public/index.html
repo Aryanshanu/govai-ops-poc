@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GovAI Ops — AI Governance Operationalization Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap');
+:root{--bg:#F7F8FA;--surface:#FFFFFF;--surface2:#F0F2F7;--border:#E2E6EF;--primary:#1B4FD8;--primary-lt:#EEF2FF;--primary-dk:#1340B0;--accent:#059669;--accent-lt:#ECFDF5;--warn:#D97706;--warn-lt:#FFFBEB;--danger:#DC2626;--danger-lt:#FEF2F2;--purple:#7C3AED;--purple-lt:#F5F3FF;--text:#0F172A;--text2:#475569;--text3:#94A3B8;--radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:9px}
+.logo-icon{width:32px;height:32px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;flex-shrink:0}
+.logo-text{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--text);line-height:1.2}
+.logo-sub{font-size:10px;color:var(--text3);font-weight:400;margin-top:1px;letter-spacing:.3px}
+.sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:16px 18px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;transition:all .15s;position:relative;font-size:13px;font-weight:500;color:var(--text2)}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--primary-lt);color:var(--primary);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);border-radius:0 3px 3px 0}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding:12px 18px;border-top:1px solid var(--border)}
+.save-btn{width:100%;padding:8px;background:var(--primary);color:white;border:none;border-radius:var(--radius);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.save-btn:hover{background:var(--primary-dk)}
+.save-status{font-size:11px;color:var(--text3);text-align:center;margin-top:6px}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;flex-direction:column}
+.page-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--text)}
+.page-subtitle{font-size:11px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text2);display:flex;align-items:center;gap:5px}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--primary);color:white;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-dk);border-color:var(--primary-dk)}
+.btn-ai{background:var(--purple);color:white;border-color:var(--purple)}
+.btn-ai:hover{background:#6D28D9;border-color:#6D28D9}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.content{flex:1;padding:24px 28px;max-width:960px}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:700;color:var(--text)}
+.card-desc{font-size:12px;color:var(--text3);margin-top:3px}
+.card-tag{font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px}
+.tag-required{background:var(--danger-lt);color:var(--danger)}
+.tag-ai{background:var(--purple-lt);color:var(--purple)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid.cols-1{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.span-2{grid-column:1/-1}
+label{font-size:12px;font-weight:600;color:var(--text2)}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);background:var(--surface);transition:border-color .15s;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(27,79,216,.1)}
+textarea{min-height:72px}
+.hint{font-size:11px;color:var(--text3)}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.risk-dim{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--bg)}
+.risk-dim-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dim-icon{font-size:20px}
+.dim-label{font-size:13px;font-weight:700;color:var(--text)}
+.dim-sub{font-size:11px;color:var(--text3)}
+.score-row{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.score-box{flex:1}
+.score-result{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;text-align:center;min-width:70px}
+.score-val{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1}
+.score-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+.score-critical .score-val{color:var(--danger)}
+.score-high .score-val{color:var(--warn)}
+.score-medium .score-val{color:#0891B2}
+.score-low .score-val{color:var(--accent)}
+.overall-score{background:linear-gradient(135deg,#1B4FD8,#1340B0);color:white;border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px}
+.overall-num{font-family:'Fraunces',serif;font-size:48px;font-weight:600;line-height:1}
+.overall-meta{flex:1}
+.overall-level{font-size:18px;font-weight:700;margin-bottom:4px}
+.overall-desc{font-size:12px;opacity:.8}
+.ai-output{background:var(--purple-lt);border:1px solid #DDD6FE;border-radius:var(--radius);padding:16px 18px;margin-top:14px}
+.ai-output-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ai-label{font-size:11px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.5px}
+.ai-meta{font-size:10px;color:var(--text3);margin-left:auto}
+.ai-text{font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap}
+.ai-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text3)}
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;transition:all .15s}
+.check-item:hover{border-color:var(--primary);background:var(--primary-lt)}
+.check-item.checked{background:var(--accent-lt);border-color:#A7F3D0}
+.check-item.flagged{background:var(--danger-lt);border-color:#FECACA}
+.check-box{width:18px;height:18px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-item.checked .check-box{background:var(--accent);border-color:var(--accent);color:white}
+.check-item.flagged .check-box{background:var(--danger);border-color:var(--danger);color:white}
+.check-text{font-size:13px;line-height:1.5;flex:1}
+.check-section{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 8px}
+.incident-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.incident-card{border:2px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .15s}
+.incident-card:hover{border-color:var(--primary)}
+.incident-card.selected{border-color:var(--primary);background:var(--primary-lt)}
+.incident-icon{font-size:24px;margin-bottom:6px}
+.incident-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.incident-desc{font-size:11px;color:var(--text2);line-height:1.4}
+.audience-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.audience-btn{padding:10px 8px;border:2px solid var(--border);border-radius:9px;text-align:center;cursor:pointer;transition:all .15s;font-size:11px;font-weight:600;color:var(--text2)}
+.audience-btn:hover{border-color:var(--primary);color:var(--primary)}
+.audience-btn.active{border-color:var(--primary);background:var(--primary-lt);color:var(--primary)}
+.audience-icon{font-size:20px;display:block;margin-bottom:4px}
+.metrics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 12px;text-align:center}
+.metric-val{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--primary);line-height:1;margin-bottom:4px}
+.metric-label{font-size:11px;color:var(--text3);font-weight:500}
+.dash-table{width:100%;border-collapse:collapse;font-size:13px}
+.dash-table th{text-align:left;padding:9px 12px;background:var(--bg);font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.dash-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.dash-table tr:last-child td{border-bottom:none}
+.status-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+.status-done{background:var(--accent-lt);color:var(--accent)}
+.status-inprog{background:var(--primary-lt);color:var(--primary)}
+.welcome{background:linear-gradient(135deg,#1B4FD8 0%,#1340B0 100%);color:white;border-radius:var(--radius);padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden}
+.welcome::after{content:'⚖';font-size:120px;position:absolute;right:24px;top:-10px;opacity:.06;line-height:1}
+.welcome-title{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-bottom:8px}
+.welcome-sub{font-size:13px;opacity:.8;max-width:520px;line-height:1.6;margin-bottom:18px}
+.welcome-modules{display:flex;flex-wrap:wrap;gap:8px}
+.module-pill{font-size:11px;font-weight:600;padding:5px 12px;background:rgba(255,255,255,.15);border-radius:99px;border:1px solid rgba(255,255,255,.2)}
+.section-divider{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.progress-track{background:var(--bg);border-radius:99px;height:6px;margin-top:6px}
+.progress-fill{height:100%;border-radius:99px;background:var(--primary);transition:width .4s}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:white;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1}
+.live-banner{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:#78350F;display:none;align-items:center;gap:8px}
+.live-banner.show{display:flex}
+.live-banner button{margin-left:auto;background:var(--warn);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.offline-banner{background:var(--accent-lt);border:1px solid #A7F3D0;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#064E3B;display:flex;align-items:center;gap:8px}
+h3{font-size:16px;font-weight:600;color:var(--navy,#0B1F3A);margin:1.5rem 0 10px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+.mode-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:3px;font-size:11px;font-weight:600;box-shadow:var(--shadow)}
+.mode-pill{padding:6px 14px;border-radius:99px;cursor:pointer;color:var(--text3);transition:all .15s;border:none;background:transparent;font-family:inherit;font-weight:600;font-size:11px}
+.mode-pill.active{background:var(--primary);color:#fff}
+.mode-pill[disabled]{opacity:.4;cursor:not-allowed}
+.mode-pill[disabled].active{background:var(--text3);color:#fff}
+.mode-meta{font-size:11px;color:var(--text3);margin-left:10px}
+.mode-meta.warn{color:var(--warn)}
+.mode-meta.ok{color:var(--accent)}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">⚖</div>
+      <div>
+        <div class="logo-text">GovAI Ops</div>
+        <div class="logo-sub">AI Governance Platform</div>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-section-label">Workspace</div>
+  <div class="nav-item active" onclick="nav('home')" id="nav-home"><span class="nav-icon">🏠</span> Dashboard</div>
+  <div class="sidebar-section-label">Governance Modules</div>
+  <div class="nav-item" onclick="nav('inventory')" id="nav-inventory"><span class="nav-icon">📋</span> AI Inventory</div>
+  <div class="nav-item" onclick="nav('risk')" id="nav-risk"><span class="nav-icon">🎯</span> Risk Assessment</div>
+  <div class="nav-item" onclick="nav('mitigation')" id="nav-mitigation"><span class="nav-icon">🛡</span> Risk Mitigation</div>
+  <div class="nav-item" onclick="nav('metrics')" id="nav-metrics"><span class="nav-icon">📊</span> Metrics Dashboard</div>
+  <div class="nav-item" onclick="nav('incidents')" id="nav-incidents"><span class="nav-icon">🚨</span> Incident Log</div>
+  <div class="nav-item" onclick="nav('crisis')" id="nav-crisis"><span class="nav-icon">📢</span> Crisis Comms</div>
+  <div class="nav-item" onclick="nav('vendor')" id="nav-vendor"><span class="nav-icon">🏢</span> Vendor Evaluation</div>
+  <div class="sidebar-bottom">
+    <button class="save-btn" onclick="saveAll()">💾 Save All Data</button>
+    <div class="save-status" id="saveStatus">Connecting…</div>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="page-subtitle" id="pageSubtitle">AI Governance Operationalization Platform</div>
+    </div>
+    <div class="mode-toggle" id="modeToggle" style="display:none">
+        <button class="mode-pill" id="pill-demo" onclick="setAiMode('demo')">🎭 Demo</button>
+        <button class="mode-pill" id="pill-real" onclick="setAiMode('real')">⚡ Real</button>
+      </div>
+      <div class="mode-meta" id="modeMeta"></div>
+      <div class="topbar-actions">
+      <button class="btn" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="btn btn-primary" onclick="exportReport()">📄 Export PDF</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <div id="liveBanner" class="live-banner">
+      <span>🔄</span>
+      <span id="liveBannerText">Another session updated this workspace.</span>
+      <button onclick="reloadAll()">Reload</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="panel-home" class="panel active">
+      <div class="welcome">
+        <div class="welcome-title">AI Governance Ops Platform</div>
+        <div class="welcome-sub">A practitioner-grade tool covering the full AI governance lifecycle — from system inventory and risk assessment to incident management and vendor evaluation. AI-powered recommendations from any configured LLM provider (server-side proxy).</div>
+        <div class="welcome-modules">
+          <span class="module-pill">📋 AI Inventory</span><span class="module-pill">🎯 Risk Assessment</span><span class="module-pill">🛡 Mitigation</span><span class="module-pill">📊 Metrics</span><span class="module-pill">🚨 Incidents</span><span class="module-pill">📢 Crisis Comms</span><span class="module-pill">🏢 Vendor Eval</span>
+        </div>
+      </div>
+      
+
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Recommended Workflow</div><div class="card-desc">Follow this sequence for a complete governance review of any AI system</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:8px"><div style="width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">1</div><div><div style="font-size:13px;font-weight:600">📋 AI Inventory — Document the system</div><div style="font-size:12px;color:var(--text3)">What it is, who owns it, what data it uses, risk indicators</div></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:8px"><div style="width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">2</div><div><div style="font-size:13px;font-weight:600">🎯 Risk Assessment — Score 4 dimensions</div><div style="font-size:12px;color:var(--text3)">Technical · Compliance · Business · Ethical — Likelihood × Impact</div></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:8px"><div style="width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">3</div><div><div style="font-size:13px;font-weight:600">🛡 Risk Mitigation — Plan your controls</div><div style="font-size:12px;color:var(--text3)">Technical · Process · Monitoring controls with owners and due dates</div></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:8px"><div style="width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">4</div><div><div style="font-size:13px;font-weight:600">🏢 Vendor Evaluation — Due diligence checklist</div><div style="font-size:12px;color:var(--text3)">31-point checklist for vendor-provided AI systems</div></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg);border-radius:8px"><div style="width:28px;height:28px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">5</div><div><div style="font-size:13px;font-weight:600">🚨 Incidents → 📢 Crisis Comms</div><div style="font-size:12px;color:var(--text3)">Log, classify, respond — AI drafts audience-specific communications</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div id="panel-inventory" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">System Identification</div><div class="card-desc">Core details about the AI system being inventoried</div></div><span class="card-tag tag-required">Required</span></div>
+        <div class="form-grid">
+          <div class="field"><label>System Name</label><input id="inv-name" placeholder="e.g. MedTranscribe AI" oninput="autoSave()"></div>
+          <div class="field"><label>What does this system do?</label><input id="inv-function" placeholder="e.g. Converts patient conversations into clinical notes" oninput="autoSave()"></div>
+          <div class="field"><label>System Owner / Team</label><input id="inv-owner" placeholder="e.g. Clinical Informatics Team" oninput="autoSave()"></div>
+          <div class="field"><label>Deployment Status</label><select id="inv-status" onchange="autoSave()"><option value="">Select status</option><option>Production</option><option>Pilot</option><option>Development</option><option>Experimental</option><option>Decommissioned</option></select></div>
+          <div class="field"><label>Deployment Date</label><input id="inv-date" type="date" oninput="autoSave()"></div>
+          <div class="field"><label>Business Unit</label><input id="inv-bu" placeholder="e.g. Healthcare Operations" oninput="autoSave()"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">AI Type &amp; Source</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>Acquisition Type</label><select id="inv-source" onchange="autoSave()"><option value="">Select type</option><option>Built internally</option><option>Purchased (dedicated AI product)</option><option>Embedded in enterprise software</option><option>Third-party vendor service</option></select></div>
+          <div class="field"><label>Vendor Name (if applicable)</label><input id="inv-vendor" placeholder="e.g. Nuance Communications" oninput="autoSave()"></div>
+          <div class="field span-2"><label>Training Data Source</label><textarea id="inv-training" placeholder="Where did the training data come from? Time period? Does it contain personal data?" oninput="autoSave()"></textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Input / Output &amp; Usage</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>Input Data Types</label><input id="inv-inputs" placeholder="e.g. Audio recordings, patient data" oninput="autoSave()"></div>
+          <div class="field"><label>Output / What it produces</label><input id="inv-outputs" placeholder="e.g. Structured clinical notes, treatment plans" oninput="autoSave()"></div>
+          <div class="field"><label>Who uses this system?</label><input id="inv-users" placeholder="e.g. 15 physicians, clinical documentation team" oninput="autoSave()"></div>
+          <div class="field"><label>Does it make decisions about people?</label><select id="inv-decisions" onchange="autoSave()"><option value="">Select</option><option>Yes — directly (automated decisions)</option><option>Yes — influences human decisions</option><option>No — informational only</option></select></div>
+          <div class="field span-2"><label>Risk Indicators (check all that apply)</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400"><input type="checkbox" class="inv-check" value="personal-data" onchange="autoSave()"> Processes personal/sensitive data</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400"><input type="checkbox" class="inv-check" value="automated" onchange="autoSave()"> Automated decisions without human review</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400"><input type="checkbox" class="inv-check" value="customer-facing" onchange="autoSave()"> Customer-facing</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400"><input type="checkbox" class="inv-check" value="regulated" onchange="autoSave()"> Regulatory requirements apply (GDPR, EU AI Act, HIPAA)</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400"><input type="checkbox" class="inv-check" value="harm" onchange="autoSave()"> Errors or bias could cause harm</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-ai" style="margin-bottom:8px" onclick="aiCall('inventory')">✨ AI — Generate System Summary &amp; Risk Flag</button>
+      <div id="inv-ai-output"></div>
+    </div>
+
+    <!-- RISK ASSESSMENT -->
+    <div id="panel-risk" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">System Being Assessed</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>System Name</label><input id="risk-system" placeholder="e.g. MedTranscribe AI" oninput="autoSave()"></div>
+          <div class="field"><label>Assessment Date</label><input id="risk-date" type="date" oninput="autoSave()"></div>
+          <div class="field span-2"><label>What decision is this AI making? Who is affected?</label><textarea id="risk-context" placeholder="Describe the core decision the AI makes and who is impacted..." oninput="autoSave()"></textarea></div>
+        </div>
+      </div>
+      <div class="section-divider">Rate Each Dimension — Likelihood × Impact (1=Low · 2=Medium · 3=High)</div>
+      <div class="risk-grid">
+        <div class="risk-dim">
+          <div class="risk-dim-header"><span class="dim-icon">⚙️</span><div><div class="dim-label">Technical Risk</div><div class="dim-sub">Will the system work as intended?</div></div></div>
+          <div class="field"><label>Describe the main technical risk</label><textarea id="r-tech-desc" rows="2" oninput="autoSave()"></textarea></div>
+          <div class="score-row">
+            <div class="score-box"><label>Likelihood (1–3)</label><select id="r-tech-l" onchange="calcRisk('tech');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-box"><label>Impact (1–3)</label><select id="r-tech-i" onchange="calcRisk('tech');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-result score-low" id="r-tech-score"><div class="score-val">1</div><div class="score-lbl">Low</div></div>
+          </div>
+        </div>
+        <div class="risk-dim">
+          <div class="risk-dim-header"><span class="dim-icon">⚖️</span><div><div class="dim-label">Compliance Risk</div><div class="dim-sub">Does this violate regulations?</div></div></div>
+          <div class="field"><label>Describe the main compliance risk</label><textarea id="r-comp-desc" rows="2" oninput="autoSave()"></textarea></div>
+          <div class="score-row">
+            <div class="score-box"><label>Likelihood (1–3)</label><select id="r-comp-l" onchange="calcRisk('comp');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-box"><label>Impact (1–3)</label><select id="r-comp-i" onchange="calcRisk('comp');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-result score-low" id="r-comp-score"><div class="score-val">1</div><div class="score-lbl">Low</div></div>
+          </div>
+        </div>
+        <div class="risk-dim">
+          <div class="risk-dim-header"><span class="dim-icon">💼</span><div><div class="dim-label">Business Risk</div><div class="dim-sub">Reputational or financial impact?</div></div></div>
+          <div class="field"><label>Describe the main business risk</label><textarea id="r-biz-desc" rows="2" oninput="autoSave()"></textarea></div>
+          <div class="score-row">
+            <div class="score-box"><label>Likelihood (1–3)</label><select id="r-biz-l" onchange="calcRisk('biz');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-box"><label>Impact (1–3)</label><select id="r-biz-i" onchange="calcRisk('biz');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-result score-low" id="r-biz-score"><div class="score-val">1</div><div class="score-lbl">Low</div></div>
+          </div>
+        </div>
+        <div class="risk-dim">
+          <div class="risk-dim-header"><span class="dim-icon">🧭</span><div><div class="dim-label">Ethical Risk</div><div class="dim-sub">Even if legal — is it right?</div></div></div>
+          <div class="field"><label>Describe the main ethical risk</label><textarea id="r-eth-desc" rows="2" oninput="autoSave()"></textarea></div>
+          <div class="score-row">
+            <div class="score-box"><label>Likelihood (1–3)</label><select id="r-eth-l" onchange="calcRisk('eth');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-box"><label>Impact (1–3)</label><select id="r-eth-i" onchange="calcRisk('eth');autoSave()"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="score-result score-low" id="r-eth-score"><div class="score-val">1</div><div class="score-lbl">Low</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="overall-score">
+        <div class="overall-num" id="overall-num">4</div>
+        <div class="overall-meta"><div class="overall-level" id="overall-level">Low Risk</div><div class="overall-desc" id="overall-desc">Document and monitor. No immediate action required.</div></div>
+        <button class="btn" style="background:rgba(255,255,255,.15);color:white;border-color:rgba(255,255,255,.3);flex-shrink:0" onclick="aiCall('risk')">✨ AI Full Analysis</button>
+      </div>
+      <div id="risk-ai-output"></div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Deployment Recommendation</div></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-weight:500"><input type="radio" name="rec" value="approve" onchange="autoSave()"> ✅ Approve</label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-weight:500"><input type="radio" name="rec" value="conditions" onchange="autoSave()"> ⚠️ Approve with conditions</label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-weight:500"><input type="radio" name="rec" value="info" onchange="autoSave()"> 🔍 Need more information</label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-weight:500"><input type="radio" name="rec" value="reject" onchange="autoSave()"> ❌ Reject</label>
+        </div>
+        <div class="field" style="margin-top:12px"><label>Notes / Conditions</label><textarea id="risk-notes" oninput="autoSave()"></textarea></div>
+      </div>
+    </div>
+
+    <!-- MITIGATION -->
+    <div id="panel-mitigation" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Mitigation Plan</div><div class="card-desc">Convert risk findings into actionable controls with owners and timelines</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>System Name</label><input id="mit-system" oninput="autoSave()"></div>
+          <div class="field"><label>Risk Being Mitigated</label><input id="mit-risk" oninput="autoSave()"></div>
+          <div class="field"><label>Risk Score</label><select id="mit-score" onchange="autoSave()"><option value="">Select</option><option>9 — Critical</option><option>6 — High</option><option>4 — Medium</option><option>2–3 — Low</option></select></div>
+          <div class="field"><label>Priority</label><select id="mit-priority" onchange="autoSave()"><option>Critical — Mitigate before deployment</option><option>High — Mitigation plan required</option><option>Medium — Address post-deployment</option><option>Low — Document and monitor</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">⚙️ Technical Controls</div><div class="card-desc">Safeguards built directly into the system</div></div></div>
+        <div class="form-grid">
+          <div class="field span-2"><label>Control Description</label><textarea id="mit-tech" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Owner</label><input id="mit-tech-owner" oninput="autoSave()"></div>
+          <div class="field"><label>Due Date</label><input id="mit-tech-due" type="date" oninput="autoSave()"></div>
+          <div class="field"><label>Status</label><select id="mit-tech-status" onchange="autoSave()"><option>Not Started</option><option>In Progress</option><option>Complete</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">📋 Process Controls</div><div class="card-desc">Procedures around how AI is used</div></div></div>
+        <div class="form-grid">
+          <div class="field span-2"><label>Control Description</label><textarea id="mit-proc" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Owner</label><input id="mit-proc-owner" oninput="autoSave()"></div>
+          <div class="field"><label>Due Date</label><input id="mit-proc-due" type="date" oninput="autoSave()"></div>
+          <div class="field"><label>Status</label><select id="mit-proc-status" onchange="autoSave()"><option>Not Started</option><option>In Progress</option><option>Complete</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">📡 Monitoring &amp; Detection</div></div></div>
+        <div class="form-grid">
+          <div class="field span-2"><label>Control Description</label><textarea id="mit-mon" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Metrics to Track</label><input id="mit-metrics" oninput="autoSave()"></div>
+          <div class="field"><label>Review Frequency</label><select id="mit-freq" onchange="autoSave()"><option>Weekly</option><option>Monthly</option><option>Quarterly</option></select></div>
+          <div class="field span-2"><label>Residual Risk After Mitigation</label><textarea id="mit-residual" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Approved By</label><input id="mit-approver" oninput="autoSave()"></div>
+        </div>
+      </div>
+      <button class="btn btn-ai" style="margin-bottom:8px" onclick="aiCall('mitigation')">✨ AI — Suggest Additional Mitigations &amp; Gaps</button>
+      <div id="mit-ai-output"></div>
+    </div>
+
+    <!-- METRICS -->
+    <div id="panel-metrics" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Governance Metrics Dashboard</div><div class="card-desc">Quarterly governance performance — communicate value to leadership</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>Quarter / Year</label><input id="met-quarter" placeholder="e.g. Q2 2025" oninput="autoSave()"></div>
+          <div class="field"><label>Prepared By</label><input id="met-preparer" oninput="autoSave()"></div>
+          <div class="field span-2"><label>Executive Summary</label><textarea id="met-summary" oninput="autoSave()"></textarea></div>
+        </div>
+      </div>
+      <div class="card">
+        <table class="dash-table">
+          <thead><tr><th>Metric</th><th>This Quarter</th><th>Last Quarter</th></tr></thead>
+          <tbody>
+            <tr><td><strong>High-Risk Issues Prevented</strong></td><td><input id="met-p-cur" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td><td><input id="met-p-last" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td></tr>
+            <tr><td><strong>AI-Related Incidents</strong></td><td><input id="met-i-cur" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td><td><input id="met-i-last" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td></tr>
+            <tr><td><strong>Compliance Audit Pass Rate</strong></td><td><input id="met-c-cur" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td><td><input id="met-c-last" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td></tr>
+            <tr><td><strong>Cost Avoidance</strong></td><td><input id="met-cost-cur" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td><td><input id="met-cost-last" style="border:none;background:transparent;font-size:13px;width:100px" oninput="autoSave()"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="form-grid cols-1">
+          <div class="field"><label>Key Takeaway (One sentence for the board)</label><textarea id="met-takeaway" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Top Risk This Quarter</label><input id="met-toprisk" oninput="autoSave()"></div>
+          <div class="field"><label>Planned Focus Next Quarter</label><input id="met-next" oninput="autoSave()"></div>
+        </div>
+      </div>
+      <button class="btn btn-ai" style="margin-bottom:8px" onclick="aiCall('metrics')">✨ AI — Draft Executive Board Summary</button>
+      <div id="met-ai-output"></div>
+    </div>
+
+    <!-- INCIDENTS -->
+    <div id="panel-incidents" class="panel">
+      <div class="section-divider">Select Incident Type</div>
+      <div class="incident-grid">
+        <div class="incident-card" onclick="selectIncident('technical')" id="inc-technical"><div class="incident-icon">⚙️</div><div class="incident-name">Technical Failure</div><div class="incident-desc">Wrong outputs, crashes, performance degradation</div></div>
+        <div class="incident-card" onclick="selectIncident('bias')" id="inc-bias"><div class="incident-icon">⚖️</div><div class="incident-name">Bias &amp; Fairness</div><div class="incident-desc">Disparate outcomes, discriminatory results</div></div>
+        <div class="incident-card" onclick="selectIncident('privacy')" id="inc-privacy"><div class="incident-icon">🔒</div><div class="incident-name">Data / Privacy</div><div class="incident-desc">Unauthorized access, improper data use</div></div>
+        <div class="incident-card" onclick="selectIncident('compliance')" id="inc-compliance"><div class="incident-icon">📜</div><div class="incident-name">Compliance Violation</div><div class="incident-desc">Regulatory breach, missing disclosures</div></div>
+        <div class="incident-card" onclick="selectIncident('reputational')" id="inc-reputational"><div class="incident-icon">📰</div><div class="incident-name">Reputational</div><div class="incident-desc">Media coverage, public backlash</div></div>
+      </div>
+      <div class="card" id="incident-form" style="display:none">
+        <div class="card-header"><div><div class="card-title" id="inc-form-title">Incident Log</div></div><span class="card-tag tag-required">Audit Record</span></div>
+        <div class="form-grid">
+          <div class="field"><label>AI System Involved</label><input id="inc-system" oninput="autoSave()"></div>
+          <div class="field"><label>Date Detected</label><input id="inc-detected" type="date" oninput="autoSave()"></div>
+          <div class="field"><label>Severity</label><select id="inc-severity" onchange="autoSave()"><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+          <div class="field"><label>Status</label><select id="inc-status-field" onchange="autoSave()"><option>Open</option><option>Contained</option><option>Resolved</option><option>Closed</option></select></div>
+          <div class="field span-2"><label>What happened?</label><textarea id="inc-what" oninput="autoSave()"></textarea></div>
+          <div class="field span-2"><label>Who is affected?</label><input id="inc-affected" oninput="autoSave()"></div>
+          <div class="field span-2"><label>Immediate actions taken</label><textarea id="inc-actions" oninput="autoSave()"></textarea></div>
+          <div class="field span-2"><label>Root Cause (if known)</label><textarea id="inc-rootcause" oninput="autoSave()"></textarea></div>
+        </div>
+        <button class="btn btn-ai" style="margin-top:12px;margin-bottom:8px" onclick="aiCall('incident')">✨ AI — Classify, Score &amp; Recommend Next Steps</button>
+        <div id="inc-ai-output"></div>
+      </div>
+    </div>
+
+    <!-- CRISIS COMMS -->
+    <div id="panel-crisis" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Incident Context</div><div class="card-desc">Summarize the situation — AI drafts tailored communications per audience</div></div></div>
+        <div class="form-grid">
+          <div class="field span-2"><label>What happened? (Plain language)</label><textarea id="crisis-what" oninput="autoSave()"></textarea></div>
+          <div class="field"><label>Is customer/patient data affected?</label><select id="crisis-data" onchange="autoSave()"><option>No — Internal impact only</option><option>Yes — Customer data</option><option>Yes — Patient/health data</option><option>Investigating</option></select></div>
+          <div class="field"><label>Regulatory notification required?</label><select id="crisis-reg" onchange="autoSave()"><option>No</option><option>Yes — GDPR (72-hour)</option><option>Yes — HIPAA</option><option>Under assessment</option></select></div>
+        </div>
+      </div>
+      <div class="section-divider">Select Audience — AI Drafts Tailored Message</div>
+      <div class="audience-grid">
+        <div class="audience-btn" onclick="selectAudience('leadership')" id="aud-leadership"><span class="audience-icon">👔</span>Leadership/Board</div>
+        <div class="audience-btn" onclick="selectAudience('customers')" id="aud-customers"><span class="audience-icon">👥</span>Customers</div>
+        <div class="audience-btn" onclick="selectAudience('regulators')" id="aud-regulators"><span class="audience-icon">⚖️</span>Regulators</div>
+        <div class="audience-btn" onclick="selectAudience('employees')" id="aud-employees"><span class="audience-icon">🧑‍💼</span>Employees</div>
+      </div>
+      <div id="crisis-aud-info" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--text2);display:none"><strong id="crisis-aud-name"></strong>: <span id="crisis-aud-needs"></span></div>
+      <button class="btn btn-ai" style="margin-bottom:12px" onclick="aiCall('crisis')" id="crisis-ai-btn" disabled>✨ AI — Draft Crisis Communication</button>
+      <div id="crisis-ai-output"></div>
+
+    </div>
+
+    <!-- VENDOR -->
+    <div id="panel-vendor" class="panel">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Vendor Details</div></div></div>
+        <div class="form-grid">
+          <div class="field"><label>Vendor Name</label><input id="vend-name" oninput="autoSave()"></div>
+          <div class="field"><label>Product / AI System</label><input id="vend-product" oninput="autoSave()"></div>
+          <div class="field"><label>Evaluation Date</label><input id="vend-date" type="date" oninput="autoSave()"></div>
+          <div class="field"><label>Evaluator</label><input id="vend-evaluator" oninput="autoSave()"></div>
+        </div>
+      </div>
+      <div class="section-divider">Due Diligence Checklist — Click once ✅ Met · Click twice 🚩 Gap · Click three times to reset</div>
+      <div class="card"><div class="checklist" id="vendor-checklist"></div></div>
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;gap:20px;align-items:center;margin-bottom:14px">
+          <div style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:32px;color:var(--primary)" id="vend-checked">0</div><div style="font-size:11px;color:var(--text3)">Items Met</div></div>
+          <div style="text-align:center"><div style="font-family:'Fraunces',serif;font-size:32px;color:var(--danger)" id="vend-flagged">0</div><div style="font-size:11px;color:var(--text3)">Gaps Flagged</div></div>
+          <div style="flex:1"><div class="progress-track"><div class="progress-fill" id="vend-progress" style="width:0%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:4px" id="vend-pct">0% reviewed</div></div>
+        </div>
+        <div class="field"><label>Overall Recommendation</label><select id="vend-rec" onchange="autoSave()"><option value="">Select</option><option>Approve — Vendor meets requirements</option><option>Approve with conditions</option><option>Request more information</option><option>Reject — Critical gaps</option></select></div>
+        <div class="field" style="margin-top:10px"><label>Notes</label><textarea id="vend-notes" oninput="autoSave()"></textarea></div>
+      </div>
+      <button class="btn btn-ai" style="margin-bottom:8px" onclick="aiCall('vendor')">✨ AI — Analyze Gaps &amp; Draft Vendor Questions</button>
+      <div id="vend-ai-output"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// GovAI Ops POC — client.
+// All persistence is now backed by the Express + Supabase API at /api/*.
+// SSE channel /api/events surfaces cross-tab updates.
+// ---------------------------------------------------------------------------
+
+const CLIENT_ID = Math.random().toString(36).slice(2);
+
+// BLUE P4 — optional bearer-token auth. If the server enforces auth, the user is
+// prompted once; token is held in sessionStorage so it doesn't survive tab close.
+let API_TOKEN = (() => { try { return sessionStorage.getItem('govai_api_token') || ''; } catch { return ''; } })();
+function authHeaders() { return API_TOKEN ? { 'Authorization': 'Bearer ' + API_TOKEN } : {}; }
+function setApiToken(t) {
+  API_TOKEN = t || '';
+  try { if (API_TOKEN) sessionStorage.setItem('govai_api_token', API_TOKEN); else sessionStorage.removeItem('govai_api_token'); } catch {}
+}
+async function promptForTokenIfNeeded() {
+  // Probe /api/state — if 401, prompt for token and retry.
+  try {
+    const r = await fetch('/api/state', { headers: authHeaders() });
+    if (r.status === 401) {
+      const t = window.prompt('This server requires an API token. Paste your API_TOKEN value:');
+      if (t) { setApiToken(t.trim()); }
+    }
+  } catch { /* offline */ }
+}
+
+const NAV = {
+  home:       { title:'Dashboard',           sub:'AI Governance Operationalization Platform' },
+  inventory:  { title:'AI Inventory',        sub:'Document your AI system — Essential Data Questions' },
+  risk:       { title:'Risk Assessment',     sub:'4-Dimension framework: Technical · Compliance · Business · Ethical' },
+  mitigation: { title:'Risk Mitigation',     sub:'Convert risks into actionable controls with owners and timelines' },
+  metrics:    { title:'Metrics Dashboard',   sub:'Quarterly governance performance reporting' },
+  incidents:  { title:'Incident Log',        sub:'5 common AI incident types — classify, document, respond' },
+  crisis:     { title:'Crisis Communications', sub:'Audience-tailored messaging for AI governance incidents' },
+  vendor:     { title:'Vendor Evaluation',   sub:'Due diligence checklist — validate vendor claims systematically' },
+};
+
+// Maps DOM panel id suffix → backend module key. The Incidents panel uses
+// `incidents` in the URL but `incident` (singular) on the backend.
+const PANEL_TO_MODULE = {
+  inventory:  'inventory',
+  risk:       'risk',
+  mitigation: 'mitigation',
+  metrics:    'metrics',
+  incidents:  'incident',
+  crisis:     'crisis',
+  vendor:     'vendor',
+};
+
+const MODULE_FIELDS = {
+  inventory: ['inv-name','inv-function','inv-owner','inv-status','inv-date','inv-bu',
+              'inv-source','inv-vendor','inv-training','inv-inputs','inv-outputs',
+              'inv-users','inv-decisions'],
+  risk:      ['risk-system','risk-date','risk-context',
+              'r-tech-desc','r-tech-l','r-tech-i',
+              'r-comp-desc','r-comp-l','r-comp-i',
+              'r-biz-desc','r-biz-l','r-biz-i',
+              'r-eth-desc','r-eth-l','r-eth-i','risk-notes'],
+  mitigation:['mit-system','mit-risk','mit-score','mit-priority',
+              'mit-tech','mit-tech-owner','mit-tech-due','mit-tech-status',
+              'mit-proc','mit-proc-owner','mit-proc-due','mit-proc-status',
+              'mit-mon','mit-metrics','mit-freq','mit-residual','mit-approver'],
+  metrics:   ['met-quarter','met-preparer','met-summary',
+              'met-p-cur','met-p-last','met-i-cur','met-i-last',
+              'met-c-cur','met-c-last','met-cost-cur','met-cost-last',
+              'met-takeaway','met-toprisk','met-next'],
+  incident:  ['inc-system','inc-detected','inc-severity','inc-status-field',
+              'inc-what','inc-affected','inc-actions','inc-rootcause'],
+  crisis:    ['crisis-what','crisis-data','crisis-reg'],
+  vendor:    ['vend-name','vend-product','vend-date','vend-evaluator','vend-rec','vend-notes'],
+};
+
+const AI_OUTPUT_IDS = {
+  inventory: 'inv-ai-output',
+  risk:      'risk-ai-output',
+  mitigation:'mit-ai-output',
+  metrics:   'met-ai-output',
+  incident:  'inc-ai-output',
+  crisis:    'crisis-ai-output',
+  vendor:    'vend-ai-output',
+};
+
+const RISK_LEVELS = [
+  { min: 9, cls: 'score-critical', label: 'Critical', desc: 'Must be mitigated before any deployment. No exceptions.' },
+  { min: 6, cls: 'score-high',     label: 'High',     desc: 'Requires a mitigation plan with clear ownership before deployment.' },
+  { min: 4, cls: 'score-medium',   label: 'Medium',   desc: 'Address through monitoring or post-deployment mitigation.' },
+  { min: 1, cls: 'score-low',      label: 'Low',      desc: 'Document and monitor. No immediate action required.' },
+];
+
+let selIncident = '';
+let selAudience = '';
+let checkState = {};
+let suppressSave = false; // set while restoring data so we don't echo back to the server
+
+const audInfo = {
+  leadership: { name: 'Leadership / C-Suite / Board', needs: 'Business impact, liability exposure, timeline to resolution, resource decisions, regulatory implications.' },
+  customers:  { name: 'Customers / Patients',         needs: 'What happened in plain language, whether their data was affected, what you are doing, what they should do.' },
+  regulators: { name: 'Regulators',                   needs: 'Precise incident description, which regulations are implicated, timeline of events, containment actions, investigation plans, evidence preservation.' },
+  employees:  { name: 'Employees',                    needs: 'Context, how it affects their work, what to say/not say to customers, how leadership is handling it.' },
+};
+
+const VENDOR_ITEMS = [
+  { section: 'Performance & Technical', items: [
+    'Vendor provides specific accuracy/error rate metrics with methodology',
+    'System tested with independent validation; test dataset details available',
+    'Performance can be demonstrated with our actual data (POC/pilot available)',
+    'Known limitations and failure modes are documented',
+    'System explainability level documented',
+    'Confidence thresholds and escalation mechanisms exist',
+    'Fallback mechanisms exist if system fails',
+    'Model update frequency and notification process documented',
+  ]},
+  { section: 'Training Data & Bias', items: [
+    'Training data sources, time period, and geographic scope documented',
+    'Legal basis for using training data confirmed',
+    'Bias testing performed across relevant demographic groups',
+    'Bias testing results and mitigation steps shared with us',
+    'Ongoing bias monitoring programme in place',
+    'Third-party bias audit report available',
+  ]},
+  { section: 'Compliance & Regulatory', items: [
+    'Regulatory claims (GDPR, CCPA, EU AI Act, HIPAA) documented',
+    'Compliance certifications and audit reports available',
+    'Data Processing Agreement (DPA) provided and reviewed',
+    'EU AI Act risk classification documented',
+    'Material system changes will be notified proactively',
+    'Audit rights granted (we or a third party can audit their practices)',
+  ]},
+  { section: 'Security & Data Handling', items: [
+    'Data storage geography and cloud provider disclosed',
+    'Encryption at rest and in transit confirmed',
+    'Access controls and authentication mechanisms documented',
+    'Data retention and deletion policies align with our requirements',
+    'Security certifications (SOC 2, ISO 27001) available',
+    'Incident response and breach notification process documented',
+  ]},
+  { section: 'Contract & Commercial', items: [
+    'SLA for performance, availability, and support defined',
+    'Data portability and exit rights specified',
+    'Intellectual property ownership for our data is clear',
+    'Liability and indemnification clauses reviewed',
+    'Price change process defined',
+  ]},
+];
+
+// ----- Navigation ----------------------------------------------------------
+
+function nav(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  document.getElementById('pageTitle').textContent = NAV[id].title;
+  document.getElementById('pageSubtitle').textContent = NAV[id].sub;
+  updateMetrics();
+}
+
+// ----- Risk math (purely visual; server recomputes for AI & PDF) -----------
+
+function calcRisk(dim) {
+  const l = parseInt(document.getElementById('r-' + dim + '-l').value) || 1;
+  const i = parseInt(document.getElementById('r-' + dim + '-i').value) || 1;
+  const score = l * i;
+  const lvl = RISK_LEVELS.find(r => score >= r.min) || RISK_LEVELS[3];
+  const box = document.getElementById('r-' + dim + '-score');
+  box.className = 'score-result ' + lvl.cls;
+  box.innerHTML = '<div class="score-val">' + score + '</div><div class="score-lbl">' + lvl.label + '</div>';
+  updateOverall();
+}
+
+function updateOverall() {
+  const dims = ['tech','comp','biz','eth'];
+  const scores = dims.map(d =>
+    (parseInt(document.getElementById('r-' + d + '-l').value) || 1) *
+    (parseInt(document.getElementById('r-' + d + '-i').value) || 1)
+  );
+  const total = scores.reduce((a, b) => a + b, 0);
+  const max = scores.reduce((a, b) => Math.max(a, b), 0);
+  const lvl = RISK_LEVELS.find(r => max >= r.min) || RISK_LEVELS[3];
+  document.getElementById('overall-num').textContent = total;
+  document.getElementById('overall-level').textContent = lvl.label + ' Risk';
+  document.getElementById('overall-desc').textContent = lvl.desc;
+}
+
+// ----- Incident & audience pickers -----------------------------------------
+
+function selectIncident(t) {
+  document.querySelectorAll('.incident-card').forEach(c => c.classList.remove('selected'));
+  const el = document.getElementById('inc-' + t);
+  if (el) el.classList.add('selected');
+  selIncident = t;
+  const titles = { technical: '⚙️ Technical Failure', bias: '⚖️ Bias & Fairness', privacy: '🔒 Data / Privacy', compliance: '📜 Compliance Violation', reputational: '📰 Reputational' };
+  document.getElementById('inc-form-title').textContent = (titles[t] || 'Incident') + ' — Incident Log';
+  document.getElementById('incident-form').style.display = 'block';
+  if (!suppressSave) autoSave();
+}
+
+function selectAudience(a) {
+  document.querySelectorAll('.audience-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('aud-' + a);
+  if (el) el.classList.add('active');
+  selAudience = a;
+  const info = audInfo[a];
+  if (info) {
+    document.getElementById('crisis-aud-info').style.display = 'block';
+    document.getElementById('crisis-aud-name').textContent = info.name;
+    document.getElementById('crisis-aud-needs').textContent = info.needs;
+    document.getElementById('crisis-ai-btn').disabled = false;
+  }
+  if (!suppressSave) autoSave();
+}
+
+// ----- Vendor checklist ----------------------------------------------------
+
+function buildChecklist() {
+  const c = document.getElementById('vendor-checklist');
+  c.innerHTML = '';
+  VENDOR_ITEMS.forEach(s => {
+    const sec = document.createElement('div');
+    sec.className = 'check-section';
+    sec.textContent = s.section;
+    c.appendChild(sec);
+    s.items.forEach((item, idx) => {
+      const key = s.section + '_' + idx;
+      const state = checkState[key];
+      const div = document.createElement('div');
+      div.className = 'check-item' + (state === 'checked' ? ' checked' : state === 'flagged' ? ' flagged' : '');
+      div.innerHTML =
+        '<div class="check-box">' + (state === 'checked' ? '✓' : state === 'flagged' ? '✗' : '') + '</div>' +
+        '<div class="check-text">' + item + '</div>' +
+        '<div style="font-size:10px;color:var(--text3);margin-left:auto;white-space:nowrap;padding-left:8px">' +
+        (state === 'checked' ? '✅ Met' : state === 'flagged' ? '🚩 Gap' : '—') + '</div>';
+      div.onclick = () => {
+        checkState[key] = !state ? 'checked' : state === 'checked' ? 'flagged' : undefined;
+        if (!checkState[key]) delete checkState[key];
+        buildChecklist();
+        autoSave();
+      };
+      c.appendChild(div);
+    });
+  });
+  updateVendorScore();
+}
+
+function updateVendorScore() {
+  const total = VENDOR_ITEMS.reduce((a, s) => a + s.items.length, 0);
+  const checked = Object.values(checkState).filter(v => v === 'checked').length;
+  const flagged = Object.values(checkState).filter(v => v === 'flagged').length;
+  const reviewed = checked + flagged;
+  const pct = total > 0 ? Math.round(reviewed / total * 100) : 0;
+  document.getElementById('vend-checked').textContent = checked;
+  document.getElementById('vend-flagged').textContent = flagged;
+  document.getElementById('vend-progress').style.width = pct + '%';
+  document.getElementById('vend-pct').textContent = pct + '% reviewed (' + reviewed + '/' + total + ')';
+}
+
+// ----- Dashboard KPI counters ----------------------------------------------
+
+function updateMetrics() { /* no-op since dashboard KPI cards were removed */ }
+
+// ----- Gather / apply ------------------------------------------------------
+
+function gatherModule(module) {
+  const data = {};
+  (MODULE_FIELDS[module] || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id] = el.value;
+  });
+  if (module === 'inventory') {
+    data.invChecks = Array.from(document.querySelectorAll('.inv-check:checked')).map(c => c.value);
+  }
+  if (module === 'risk') {
+    const rec = document.querySelector('input[name="rec"]:checked');
+    if (rec) data.recommendation = rec.value;
+  }
+  if (module === 'incident') {
+    data.selectedIncident = selIncident;
+  }
+  if (module === 'crisis') {
+    data.selectedAudience = selAudience;
+  }
+  if (module === 'vendor') {
+    data.vendorChecklist = checkState;
+  }
+  return data;
+}
+
+function applyModule(module, data) {
+  if (!data) return;
+  (MODULE_FIELDS[module] || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (document.activeElement === el) return; // don't clobber what the user is typing
+    if (typeof data[id] === 'string') el.value = data[id];
+  });
+  if (module === 'inventory' && Array.isArray(data.invChecks)) {
+    document.querySelectorAll('.inv-check').forEach(c => {
+      c.checked = data.invChecks.includes(c.value);
+    });
+  }
+  if (module === 'risk') {
+    if (data.recommendation) {
+      const r = document.querySelector('input[name="rec"][value="' + data.recommendation + '"]');
+      if (r) r.checked = true;
+    }
+    ['tech','comp','biz','eth'].forEach(d => calcRisk(d));
+  }
+  if (module === 'incident' && data.selectedIncident) {
+    selectIncident(data.selectedIncident);
+  }
+  if (module === 'crisis' && data.selectedAudience) {
+    selectAudience(data.selectedAudience);
+  }
+  if (module === 'vendor' && data.vendorChecklist) {
+    checkState = data.vendorChecklist || {};
+    buildChecklist();
+  }
+}
+
+// ----- Persistence (server) ------------------------------------------------
+
+const saveTimers = {};
+
+function activeModule() {
+  const active = document.querySelector('.panel.active');
+  if (!active) return null;
+  const suffix = active.id.replace('panel-', '');
+  return PANEL_TO_MODULE[suffix] || null;
+}
+
+function autoSave() {
+  if (suppressSave) return;
+  const module = activeModule();
+  if (!module) return;
+  clearTimeout(saveTimers[module]);
+  saveTimers[module] = setTimeout(() => saveModule(module), 700);
+  setStatus('Saving…');
+}
+
+async function saveModule(module) {
+  try {
+    const res = await fetch('/api/state/' + module, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Client-Id': CLIENT_ID, ...authHeaders() },
+      body: JSON.stringify(gatherModule(module)),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    setStatus('Saved ✓ ' + new Date().toLocaleTimeString());
+    updateMetrics();
+  } catch (e) {
+    setStatus('⚠ Save failed');
+    toast('⚠ Save failed: ' + e.message);
+  }
+}
+
+async function saveAll() {
+  setStatus('Saving all…');
+  try {
+    await Promise.all(Object.keys(MODULE_FIELDS).map(m => saveModule(m)));
+    toast('✓ All data saved');
+  } catch (e) {
+    toast('⚠ Save failed');
+  }
+}
+
+async function loadAll() {
+  try {
+    const res = await fetch('/api/state', { headers: authHeaders() });
+    if (!res.ok) throw new Error(res.statusText);
+    const all = await res.json();
+    suppressSave = true;
+    Object.keys(MODULE_FIELDS).forEach(m => applyModule(m, all[m] && all[m].data));
+    suppressSave = false;
+    updateMetrics();
+    setStatus('Loaded ✓ ' + new Date().toLocaleTimeString());
+    // Pull latest AI analyses so the purple panels persist across reloads.
+    Object.keys(AI_OUTPUT_IDS).forEach(loadLatestAi);
+  } catch (e) {
+    setStatus('⚠ Load failed');
+    toast('⚠ Could not load saved data: ' + e.message);
+  }
+}
+
+async function reloadAll() {
+  document.getElementById('liveBanner').classList.remove('show');
+  await loadAll();
+}
+
+async function reloadModule(module) {
+  try {
+    const res = await fetch('/api/state/' + module, { headers: authHeaders() });
+    if (!res.ok) return;
+    const row = await res.json();
+    suppressSave = true;
+    applyModule(module, row.data);
+    suppressSave = false;
+    updateMetrics();
+  } catch { /* ignore */ }
+}
+
+// ----- AI ------------------------------------------------------------------
+
+async function aiCall(module) {
+  const outId = AI_OUTPUT_IDS[module];
+  const el = document.getElementById(outId);
+  el.innerHTML =
+    '<div class="ai-output"><div class="ai-output-header"><div class="spinner"></div>' +
+    '<div class="ai-label">AI is analyzing…</div></div>' +
+    '<div class="ai-loading">Generating governance recommendations…</div></div>';
+
+  // Make sure the latest field values are saved before AI sees them.
+  await saveModule(module);
+
+  try {
+    const res = await fetch('/api/ai/' + module, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AI-Mode': aiMode || 'real', ...authHeaders() },
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    renderAi(outId, data.text, data.model, data.created_at);
+  } catch (e) {
+    el.innerHTML =
+      '<div class="ai-output" style="background:var(--danger-lt);border-color:#FECACA">' +
+      '<div class="ai-output-header"><span>⚠️</span>' +
+      '<div class="ai-label" style="color:var(--danger)">AI Call Failed</div></div>' +
+      '<div class="ai-text" style="color:var(--danger)">' + escHtml(e.message) +
+      '\n\nThe form still works without AI. Check that ANTHROPIC_API_KEY is set in the server .env.</div></div>';
+  }
+}
+
+async function loadLatestAi(module) {
+  try {
+    const res = await fetch('/api/ai/latest/' + module, { headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.response) {
+      renderAi(AI_OUTPUT_IDS[module], data.response, data.model, data.created_at);
+    }
+  } catch { /* ignore */ }
+}
+
+function renderAi(outId, text, model, createdAt) {
+  const stamp = createdAt ? new Date(createdAt).toLocaleString() : '';
+  document.getElementById(outId).innerHTML =
+    '<div class="ai-output">' +
+      '<div class="ai-output-header">' +
+        '<span style="font-size:16px">✨</span>' +
+        '<div class="ai-label">AI — Governance Analysis</div>' +
+        '<div class="ai-meta">' + escHtml(model || '') + ' · ' + escHtml(stamp) + '</div>' +
+      '</div>' +
+      '<div class="ai-text">' + escHtml(text) + '</div>' +
+    '</div>';
+}
+
+function escHtml(t) {
+  return String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ----- Export --------------------------------------------------------------
+
+async function downloadAuthed(url, suggestedName) {
+  try {
+    const r = await fetch(url, { headers: authHeaders() });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    // Try to honor server Content-Disposition; otherwise use suggested
+    const cd = r.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename="?([^"]+)"?/);
+    a.download = (m && m[1]) || suggestedName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { toast('Download failed: ' + e.message); }
+}
+function exportJSON()   { downloadAuthed('/api/export/json', 'govai-ops.json'); }
+function exportReport() { downloadAuthed('/api/export/pdf',  'govai-report.pdf'); }
+
+// ----- SSE -----------------------------------------------------------------
+
+function startSSE() {
+  let es;
+  try { es = new EventSource('/api/events' + (API_TOKEN ? ('?token=' + encodeURIComponent(API_TOKEN)) : '')); }
+  catch { return; }
+
+  es.addEventListener('state-updated', e => {
+    try {
+      const payload = JSON.parse(e.data);
+      // Ignore our own writes echoing back.
+      if (payload.senderId === CLIENT_ID) return;
+      // If the change is in the active module, show a non-intrusive banner so
+      // the user can decide; otherwise silently re-pull.
+      const active = activeModule();
+      if (active === payload.module) {
+        const banner = document.getElementById('liveBanner');
+        document.getElementById('liveBannerText').textContent =
+          'Another session updated this module just now.';
+        banner.classList.add('show');
+      } else {
+        reloadModule(payload.module);
+      }
+    } catch { /* ignore */ }
+  });
+
+  es.addEventListener('ai-completed', e => {
+    try {
+      const payload = JSON.parse(e.data);
+      loadLatestAi(payload.module);
+    } catch { /* ignore */ }
+  });
+
+  es.onerror = () => {
+    // EventSource auto-reconnects; just surface status.
+    setStatus('Reconnecting…');
+  };
+
+  es.onopen = () => setStatus('Connected ✓');
+}
+
+// ----- Utilities -----------------------------------------------------------
+
+function setStatus(msg) {
+  document.getElementById('saveStatus').textContent = msg;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ----- Health / mode banner ------------------------------------------------
+
+let aiMode = (() => { try { return localStorage.getItem('govai_ai_mode') || null; } catch { return null; } })();
+let serverHealth = null;
+
+async function loadHealth() {
+  try {
+    const res = await fetch('/api/status', { headers: authHeaders() });
+    if (!res.ok) return;
+    serverHealth = await res.json();
+    renderModeToggle();
+  } catch { /* offline */ }
+}
+
+function renderModeToggle() {
+  if (!serverHealth) return;
+  const toggle = document.getElementById('modeToggle');
+  const meta = document.getElementById('modeMeta');
+  const pillDemo = document.getElementById('pill-demo');
+  const pillReal = document.getElementById('pill-real');
+  toggle.style.display = 'inline-flex';
+
+  const realAvailable = serverHealth.ai === 'live';
+  // Default mode: real if available else demo. localStorage overrides.
+  if (!aiMode) aiMode = realAvailable ? 'real' : 'demo';
+  if (!realAvailable) aiMode = 'demo';
+
+  pillDemo.classList.toggle('active', aiMode === 'demo');
+  pillReal.classList.toggle('active', aiMode === 'real');
+  pillReal.disabled = !realAvailable;
+  pillReal.title = realAvailable ? '' : 'Add AI_API_KEY to .env and restart the server to enable real AI';
+
+  const dbReal = serverHealth.db === 'supabase';
+  const dbTag = dbReal ? 'Supabase' : 'in-memory';
+  if (aiMode === 'real' && realAvailable) {
+    const tag = serverHealth.provider ? (serverHealth.provider + ':' + serverHealth.model) : serverHealth.model;
+    meta.className = 'mode-meta ok';
+    meta.textContent = 'DB: ' + dbTag + ' · AI: ' + tag;
+  } else {
+    meta.className = realAvailable ? 'mode-meta' : 'mode-meta warn';
+    meta.textContent = 'DB: ' + dbTag + ' · AI: stub responses' + (realAvailable ? ' (toggle on demand)' : ' (no API key configured)');
+  }
+}
+
+function setAiMode(m) {
+  if (m === 'real' && (!serverHealth || serverHealth.ai !== 'live')) return;
+  aiMode = m;
+  try { localStorage.setItem('govai_ai_mode', m); } catch {}
+  renderModeToggle();
+}
+
+// ----- Boot ----------------------------------------------------------------
+
+(async () => {
+  buildChecklist();
+  await promptForTokenIfNeeded();
+  await loadHealth();
+  await loadAll();
+  startSSE();
+})();
+['tech','comp','biz','eth'].forEach(d => calcRisk(d));
+</script>
+</body>
+</html>
